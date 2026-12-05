@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FF6B35">
+    <title id="appTitle">Cargando...</title>
+    <link rel="manifest" id="manifestLink" href="">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, sans-serif; }
+        body {
+            background: linear-gradient(135deg, var(--primary-color, #667eea) 0%, var(--secondary-color, #764ba2) 100%);
+            min-height: 100vh; padding: 20px; color: white;
+        }
+        .container {
+            max-width: 500px; margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);
+            border-radius: 20px; padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .logo {
+            width: 100px; height: 100px; margin: 0 auto 20px;
+            border-radius: 50%; background: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 48px;
+        }
+        h1 { font-size: 28px; text-align: center; margin-bottom: 10px; }
+        .status { padding: 20px; border-radius: 15px; margin: 20px 0; text-align: center; }
+        .status.inside { background: rgba(76, 175, 80, 0.3); border: 2px solid #4CAF50; }
+        .status.outside { background: rgba(244, 67, 54, 0.3); border: 2px solid #F44336; }
+        .status.warning { background: rgba(255, 152, 0, 0.3); border: 2px solid #FF9800; }
+        .countdown { font-size: 48px; font-weight: bold; text-align: center; margin: 20px 0; }
+        .offer {
+            background: rgba(255, 193, 7, 0.2); border: 2px solid #FFC107;
+            padding: 25px; border-radius: 15px; margin: 20px 0; text-align: center;
+        }
+        .discount { font-size: 48px; font-weight: bold; color: #FFC107; margin: 15px 0; }
+        button {
+            width: 100%; padding: 18px; border: none; border-radius: 12px;
+            font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 15px;
+        }
+        .btn-primary { background: #4CAF50; color: white; }
+        .btn-warning { background: #FF9800; color: white; }
+        .btn-danger { background: #F44336; color: white; }
+        .privacy { font-size: 12px; opacity: 0.7; text-align: center; margin-top: 30px; }
+        .hidden { display: none; }
+        .help-box {
+            background: rgba(255, 255, 255, 0.15); padding: 15px;
+            border-radius: 10px; margin-top: 15px; font-size: 14px;
+        }
+        .help-box ol { margin-left: 20px; margin-top: 10px; }
+        .help-box li { margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo" id="logo">🏪</div>
+        <h1 id="businessName">Cargando...</h1>
+        <p style="text-align:center; opacity:0.9; margin-bottom:30px;">
+            Activa los avisos para recibir descuentos exclusivos
+        </p>
+        
+        <div id="setupScreen">
+            <div id="statusSetup" class="status">
+                <p>📍 Para activar los avisos, necesitamos tu permiso de ubicación.</p>
+                <p style="margin-top:15px; font-size:14px;">
+                    🔒 <strong>Privacidad:</strong> Solo se usa para saber si estás cerca del negocio. 
+                    Nunca se envía a ningún servidor. Puedes borrar todo con un clic.
+                </p>
+            </div>
+            <button class="btn-primary" onclick="activar()">✅ Activar Avisos de Descuentos</button>
+            
+            <div id="helpBox" class="help-box hidden">
+                <strong>⚠️ Las notificaciones están bloqueadas</strong>
+                <p style="margin-top:10px;">Para recibirlas, actívalas manualmente:</p>
+                <div id="androidInstructions" class="hidden">
+                    <ol>
+                        <li>Abre <strong>Configuración</strong> del teléfono</li>
+                        <li>Ve a <strong>Aplicaciones</strong></li>
+                        <li>Busca esta app (Chrome o el nombre del negocio)</li>
+                        <li>Toca <strong>Permisos → Notificaciones → Permitir</strong></li>
+                        <li>Vuelve aquí y toca el botón de arriba</li>
+                    </ol>
+                </div>
+                <div id="iosInstructions" class="hidden">
+                    <ol>
+                        <li>Primero, <strong>agrega esta app a tu pantalla de inicio</strong>:
+                            <br>Toca el botón <strong>compartir</strong> (📤) → <strong>"Agregar a pantalla de inicio"</strong></li>
+                        <li>Abre la app <strong>desde el ícono</strong> (no desde Safari)</li>
+                        <li>Toca el botón verde de arriba</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div id="activeScreen" class="hidden">
+            <div id="statusBox" class="status outside">
+                <strong id="statusText">🔴 Fuera de la zona</strong>
+                <p id="coordsText" style="font-size:12px; margin-top:10px;">Esperando ubicación...</p>
+            </div>
+
+            <div id="countdownBox" class="hidden">
+                <div class="countdown" id="countdown">00:00</div>
+                <p style="text-align:center;">Tiempo dentro de la zona</p>
+            </div>
+
+            <div id="offerBox" class="offer hidden">
+                <h2>🎉 ¡OFERTA ACTIVADA!</h2>
+                <div class="discount" id="discountText">20% OFF</div>
+                <p id="offerMessage">Válido por 30 minutos</p>
+            </div>
+
+            <div id="notifWarning" class="status warning hidden">
+                <strong>⚠️ Notificaciones desactivadas</strong>
+                <p style="font-size:13px; margin-top:8px;">
+                    El geofence funciona, pero no recibirás alertas. 
+                    Actívalas en Configuración → Aplicaciones → Permisos.
+                </p>
+            </div>
+
+            <button class="btn-danger" onclick="desactivar()">🗑️ Borrar todo y dejar de recibir avisos</button>
+        </div>
+
+        <p class="privacy">
+            🛡️ <strong>Zero Trust:</strong> No hay servidor. No hay base de datos. No hay hackeo posible.
+        </p>
+    </div>
+
+    <script>
+        // ============================================================
+        // CONFIGURACIÓN
+        // ============================================================
+        const CONFIG = {
+            businessName: "Negocio Demo",
+            logo: "🏪",
+            primaryColor: "#FF6B35",
+            secondaryColor: "#FF8C42",
+            polygon: [
+                { lat: 19.43260, lng: -99.13320 },
+                { lat: 19.43260, lng: -99.13310 },
+                { lat: 19.43250, lng: -99.13310 },
+                { lat: 19.43250, lng: -99.13320 }
+            ],
+            dwellTimeSeconds: 60,
+            messages: {
+                D: "Tu descuento ya está activo. Escanea en caja. Sin filas.",
+                I: "¡Hola! 🎉 Acaba de llegar lo que te encantará 👇",
+                S: "Qué gusto verte. Guardamos esto para ti.",
+                C: "Cupón #A452: 20% OFF. Ahorro: $45. Válido 2h."
+            }
+        };
+
+        // ============================================================
+        // DETECTAR SISTEMA OPERATIVO
+        // ============================================================
+        function detectarSO() {
+            const ua = navigator.userAgent;
+            if (/iPhone|iPad|iPod/.test(ua)) return 'ios';
+            if (/Android/.test(ua)) return 'android';
+            return 'other';
+        }
+
+        // ============================================================
+        // INICIALIZACIÓN
+        // ============================================================
+        function aplicarConfiguracion() {
+            document.documentElement.style.setProperty('--primary-color', CONFIG.primaryColor);
+            document.documentElement.style.setProperty('--secondary-color', CONFIG.secondaryColor);
+            document.getElementById('businessName').textContent = CONFIG.businessName;
+            document.getElementById('logo').textContent = CONFIG.logo;
+            document.getElementById('appTitle').textContent = CONFIG.businessName;
+            generarManifestDinamico();
+            registrarServiceWorker();
+            
+            // Verificar estado de permisos al cargar
+            verificarPermisosIniciales();
+        }
+
+        async function verificarPermisosIniciales() {
+            // Si las notificaciones ya fueron denegadas previamente, mostrar ayuda
+            if ('Notification' in window && Notification.permission === 'denied') {
+                mostrarAyudaPermisos();
+            }
+        }
+
+        function mostrarAyudaPermisos() {
+            const so = detectarSO();
+            document.getElementById('helpBox').classList.remove('hidden');
+            if (so === 'android') {
+                document.getElementById('androidInstructions').classList.remove('hidden');
+            } else if (so === 'ios') {
+                document.getElementById('iosInstructions').classList.remove('hidden');
+            }
+        }
+
+        function generarManifestDinamico() {
+            const manifest = {
+                name: CONFIG.businessName,
+                short_name: CONFIG.businessName.substring(0, 12),
+                start_url: window.location.pathname + window.location.search,
+                display: 'standalone',
+                background_color: '#FFFFFF',
+                theme_color: CONFIG.primaryColor,
+                icons: [{
+                    src: `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${CONFIG.logo}</text></svg>`,
+                    sizes: '192x192',
+                    type: 'image/svg+xml'
+                }]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            document.getElementById('manifestLink').href = URL.createObjectURL(manifestBlob);
+        }
+
+        async function registrarServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                try {
+                    await navigator.serviceWorker.register('sw.js');
+                    console.log("✅ Service Worker registrado");
+                } catch (e) {
+                    console.log("⚠️ SW no disponible:", e.message);
+                }
+            }
+        }
+
+        // ============================================================
+        // FUNCIÓN ACTIVAR (MEJORADA)
+        // ============================================================
+        async function activar() {
+            // 1. Verificar geolocalización
+            if (!navigator.geolocation) {
+                alert("❌ Tu navegador no soporta geolocalización");
+                return;
+            }
+
+            // 2. Pedir permiso de ubicación PRIMERO (es el más importante)
+            try {
+                const posicion = await new Promise((resolve, reject) => {
+                    navigator.geolocation.getCurrentPosition(resolve, reject, {
+                        enableHighAccuracy: true,
+                        timeout: 10000
+                    });
+                });
+                console.log("✅ Ubicación obtenida:", posicion.coords);
+            } catch (err) {
+                alert("❌ Necesitamos permiso de ubicación para que funcione el geofence.\n\nVe a Configuración → Aplicaciones → Permisos → Ubicación → Permitir");
+                return;
+            }
+
+            // 3. Intentar pedir notificaciones (NO es crítico, puede fallar)
+            let notificacionesOk = false;
+            if ('Notification' in window) {
+                try {
+                    const notifPerm = await Notification.requestPermission();
+                    if (notifPerm === 'granted') {
+                        notificacionesOk = true;
+                        console.log("✅ Notificaciones permitidas");
+                    } else {
+                        console.log("⚠️ Notificaciones no concedidas:", notifPerm);
+                        // Mostrar ayuda si fue denegado
+                        if (notifPerm === 'denied') {
+                            mostrarAyudaPermisos();
+                        }
+                    }
+                } catch (err) {
+                    console.log("⚠️ Error al pedir notificaciones:", err);
+                }
+            } else {
+                console.log("⚠️ Este navegador no soporta notificaciones");
+            }
+
+            // 4. AVANZAR A LA PANTALLA PRINCIPAL (aunque fallen las notificaciones)
+            document.getElementById('setupScreen').classList.add('hidden');
+            document.getElementById('activeScreen').classList.remove('hidden');
+            
+            // Mostrar advertencia si las notificaciones no están activas
+            if (!notificacionesOk) {
+                document.getElementById('notifWarning').classList.remove('hidden');
+            }
+
+            // 5. Iniciar monitoreo de ubicación
+            watchId = navigator.geolocation.watchPosition(
+                onPositionUpdate,
+                onPositionError,
+                { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+            );
+            
+            // 6. Probar con una notificación si están permitidas
+            if (notificacionesOk) {
+                try {
+                    new Notification(CONFIG.businessName, {
+                        body: "✅ Avisos activados. Recibirás descuentos al pasar cerca.",
+                        icon: `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${CONFIG.logo}</text></svg>`
+                    });
+                } catch (err) {
+                    console.log("No se pudo enviar notificación de prueba");
+                }
+            }
+        }
+
+        // ============================================================
+        // RESTO DEL CÓDIGO (IGUAL QUE ANTES)
+        // ============================================================
+        let watchId = null;
+        let insideSince = null;
+        let offerActive = false;
+
+        function desactivar() {
+            if (watchId) navigator.geolocation.clearWatch(watchId);
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(regs => {
+                    regs.forEach(reg => reg.unregister());
+                });
+            }
+            localStorage.clear();
+            sessionStorage.clear();
+            alert("🗑️ Todo borrado.");
+            location.reload();
+        }
+
+        function onPositionUpdate(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            const accuracy = position.coords.accuracy;
+
+            document.getElementById('coordsText').textContent = 
+                `📍 ${lat.toFixed(6)}, ${lng.toFixed(6)} (±${accuracy.toFixed(0)}m)`;
+
+            const isInside = isInsidePolygon(lat, lng, CONFIG.polygon);
+            updateStatusUI(isInside);
+
+            if (isInside) {
+                if (!insideSince) insideSince = Date.now();
+                const elapsed = (Date.now() - insideSince) / 1000;
+                document.getElementById('countdownBox').classList.remove('hidden');
+                document.getElementById('countdown').textContent = formatTime(elapsed);
+                
+                if (elapsed >= CONFIG.dwellTimeSeconds && !offerActive) {
+                    activateOffer();
+                }
+            } else {
+                insideSince = null;
+                document.getElementById('countdownBox').classList.add('hidden');
+            }
+        }
+
+        function onPositionError(error) {
+            console.error("Error GPS:", error.message);
+        }
+
+        function updateStatusUI(isInside) {
+            const box = document.getElementById('statusBox');
+            const text = document.getElementById('statusText');
+            if (isInside) {
+                box.className = 'status inside';
+                text.textContent = '🟢 Dentro de la zona';
+            } else {
+                box.className = 'status outside';
+                text.textContent = '🔴 Fuera de la zona';
+            }
+        }
+
+        function activateOffer() {
+            offerActive = true;
+            document.getElementById('offerBox').classList.remove('hidden');
+            
+            const perfiles = ['D', 'I', 'S', 'C'];
+            const perfil = perfiles[Math.floor(Math.random() * 4)];
+            const mensaje = CONFIG.messages[perfil];
+            
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(CONFIG.businessName, {
+                    body: `🎉 20% OFF - ${mensaje}`,
+                    icon: `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${CONFIG.logo}</text></svg>`
+                });
+            }
+        }
+
+        function isInsidePolygon(lat, lng, polygon) {
+            let inside = false;
+            for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+                const xi = polygon[i].lat, yi = polygon[i].lng;
+                const xj = polygon[j].lat, yj = polygon[j].lng;
+                const intersect = ((yi > lng) !== (yj > lng)) &&
+                    (lat < (xj - xi) * (lng - yi) / (yj - yi) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        // Inicializar
+        window.onload = aplicarConfiguracion;
+    </script>
+</body>
+</html>
