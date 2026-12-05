@@ -7,7 +7,7 @@
     <title id="appTitle">Cargando...</title>
     <link rel="manifest" id="manifestLink" href="">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
         body {
             background: linear-gradient(135deg, var(--primary-color, #667eea) 0%, var(--secondary-color, #764ba2) 100%);
             min-height: 100vh; padding: 20px; color: white;
@@ -25,6 +25,7 @@
             font-size: 48px;
         }
         h1 { font-size: 28px; text-align: center; margin-bottom: 10px; }
+        .subtitle { text-align: center; opacity: 0.9; margin-bottom: 30px; font-size: 16px; }
         .status { padding: 20px; border-radius: 15px; margin: 20px 0; text-align: center; }
         .status.inside { background: rgba(76, 175, 80, 0.3); border: 2px solid #4CAF50; }
         .status.outside { background: rgba(244, 67, 54, 0.3); border: 2px solid #F44336; }
@@ -34,15 +35,17 @@
             background: rgba(255, 193, 7, 0.2); border: 2px solid #FFC107;
             padding: 25px; border-radius: 15px; margin: 20px 0; text-align: center;
         }
+        .offer h2 { font-size: 24px; margin-bottom: 15px; }
         .discount { font-size: 48px; font-weight: bold; color: #FFC107; margin: 15px 0; }
         button {
             width: 100%; padding: 18px; border: none; border-radius: 12px;
             font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 15px;
+            transition: transform 0.2s;
         }
+        button:hover { transform: scale(1.02); }
         .btn-primary { background: #4CAF50; color: white; }
-        .btn-warning { background: #FF9800; color: white; }
         .btn-danger { background: #F44336; color: white; }
-        .privacy { font-size: 12px; opacity: 0.7; text-align: center; margin-top: 30px; }
+        .privacy { font-size: 12px; opacity: 0.7; text-align: center; margin-top: 30px; line-height: 1.6; }
         .hidden { display: none; }
         .help-box {
             background: rgba(255, 255, 255, 0.15); padding: 15px;
@@ -50,18 +53,22 @@
         }
         .help-box ol { margin-left: 20px; margin-top: 10px; }
         .help-box li { margin-bottom: 8px; }
+        .distance-info {
+            background: rgba(255, 255, 255, 0.15); padding: 15px;
+            border-radius: 10px; margin-top: 15px; text-align: center;
+            font-size: 14px;
+        }
+        .distance-info strong { font-size: 18px; display: block; margin-bottom: 5px; }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="logo" id="logo">🏪</div>
         <h1 id="businessName">Cargando...</h1>
-        <p style="text-align:center; opacity:0.9; margin-bottom:30px;">
-            Activa los avisos para recibir descuentos exclusivos
-        </p>
+        <p class="subtitle">Activa los avisos para recibir descuentos exclusivos</p>
         
         <div id="setupScreen">
-            <div id="statusSetup" class="status">
+            <div class="status">
                 <p>📍 Para activar los avisos, necesitamos tu permiso de ubicación.</p>
                 <p style="margin-top:15px; font-size:14px;">
                     🔒 <strong>Privacidad:</strong> Solo se usa para saber si estás cerca del negocio. 
@@ -99,6 +106,11 @@
                 <p id="coordsText" style="font-size:12px; margin-top:10px;">Esperando ubicación...</p>
             </div>
 
+            <div id="distanceInfo" class="distance-info hidden">
+                <strong id="distanceText">-- m</strong>
+                <span>distancia al centro del negocio</span>
+            </div>
+
             <div id="countdownBox" class="hidden">
                 <div class="countdown" id="countdown">00:00</div>
                 <p style="text-align:center;">Tiempo dentro de la zona</p>
@@ -108,6 +120,7 @@
                 <h2>🎉 ¡OFERTA ACTIVADA!</h2>
                 <div class="discount" id="discountText">20% OFF</div>
                 <p id="offerMessage">Válido por 30 minutos</p>
+                <p id="urgencyMsg" style="margin-top:15px; font-size:14px;"></p>
             </div>
 
             <div id="notifWarning" class="status warning hidden">
@@ -122,26 +135,44 @@
         </div>
 
         <p class="privacy">
-            🛡️ <strong>Zero Trust:</strong> No hay servidor. No hay base de datos. No hay hackeo posible.
+            🛡️ <strong>Zero Trust:</strong> No hay servidor. No hay base de datos. No hay hackeo posible.<br>
+            Tus datos nunca salen de tu teléfono.
         </p>
     </div>
 
     <script>
         // ============================================================
-        // CONFIGURACIÓN
+        // CONFIGURACIÓN DEL GEOFENCE CIRCULAR
+        // ⚠️ CAMBIA ESTOS VALORES POR LOS DE TU NEGOCIO
         // ============================================================
         const CONFIG = {
             businessName: "Negocio Demo",
             logo: "🏪",
             primaryColor: "#FF6B35",
             secondaryColor: "#FF8C42",
-            polygon: [
-                { lat: 19.43260, lng: -99.13320 },
-                { lat: 19.43260, lng: -99.13310 },
-                { lat: 19.43250, lng: -99.13310 },
-                { lat: 19.43250, lng: -99.13320 }
-            ],
+            
+            // ⭐ GEOFENCE CIRCULAR (Alternativa 1)
+            // ⚠️ CAMBIA ESTAS COORDENADAS POR LAS DEL CENTRO DE TU NEGOCIO
+            // Para obtenerlas: Google Maps → clic derecho en el centro → "¿Qué hay aquí?"
+            center: { 
+                lat: -38.732438,  // ← LATITUD DEL CENTRO
+                lng: -72.573040  // ← LONGITUD DEL CENTRO
+               
+            },
+            radiusMeters: 100,   // ← RADIO EN METROS (75m recomendado para compensar ±21m de error GPS)
+            
             dwellTimeSeconds: 60,
+            
+            // Oferta por defecto
+            offer: {
+                discount: "20% OFF",
+                durationMinutes: 30,
+                message: "Válido por 30 minutos",
+                urgency20min: "⏰ Quedan 20 minutos. ¡No te lo pierdas!",
+                urgency5min: "🔥 ¡ÚLTIMA LLAMADA! 5 minutos restantes."
+            },
+            
+            // Mensajes por perfil DISC
             messages: {
                 D: "Tu descuento ya está activo. Escanea en caja. Sin filas.",
                 I: "¡Hola! 🎉 Acaba de llegar lo que te encantará 👇",
@@ -171,13 +202,10 @@
             document.getElementById('appTitle').textContent = CONFIG.businessName;
             generarManifestDinamico();
             registrarServiceWorker();
-            
-            // Verificar estado de permisos al cargar
             verificarPermisosIniciales();
         }
 
         async function verificarPermisosIniciales() {
-            // Si las notificaciones ya fueron denegadas previamente, mostrar ayuda
             if ('Notification' in window && Notification.permission === 'denied') {
                 mostrarAyudaPermisos();
             }
@@ -232,7 +260,7 @@
                 return;
             }
 
-            // 2. Pedir permiso de ubicación PRIMERO (es el más importante)
+            // 2. Pedir permiso de ubicación PRIMERO
             try {
                 const posicion = await new Promise((resolve, reject) => {
                     navigator.geolocation.getCurrentPosition(resolve, reject, {
@@ -246,7 +274,7 @@
                 return;
             }
 
-            // 3. Intentar pedir notificaciones (NO es crítico, puede fallar)
+            // 3. Intentar pedir notificaciones
             let notificacionesOk = false;
             if ('Notification' in window) {
                 try {
@@ -256,7 +284,6 @@
                         console.log("✅ Notificaciones permitidas");
                     } else {
                         console.log("⚠️ Notificaciones no concedidas:", notifPerm);
-                        // Mostrar ayuda si fue denegado
                         if (notifPerm === 'denied') {
                             mostrarAyudaPermisos();
                         }
@@ -264,15 +291,13 @@
                 } catch (err) {
                     console.log("⚠️ Error al pedir notificaciones:", err);
                 }
-            } else {
-                console.log("⚠️ Este navegador no soporta notificaciones");
             }
 
-            // 4. AVANZAR A LA PANTALLA PRINCIPAL (aunque fallen las notificaciones)
+            // 4. AVANZAR A LA PANTALLA PRINCIPAL
             document.getElementById('setupScreen').classList.add('hidden');
             document.getElementById('activeScreen').classList.remove('hidden');
+            document.getElementById('distanceInfo').classList.remove('hidden');
             
-            // Mostrar advertencia si las notificaciones no están activas
             if (!notificacionesOk) {
                 document.getElementById('notifWarning').classList.remove('hidden');
             }
@@ -284,7 +309,7 @@
                 { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
             );
             
-            // 6. Probar con una notificación si están permitidas
+            // 6. Notificación de prueba
             if (notificacionesOk) {
                 try {
                     new Notification(CONFIG.businessName, {
@@ -298,14 +323,18 @@
         }
 
         // ============================================================
-        // RESTO DEL CÓDIGO (IGUAL QUE ANTES)
+        // LÓGICA DE GEOFENCE CIRCULAR
         // ============================================================
         let watchId = null;
         let insideSince = null;
         let offerActive = false;
+        let offerStartTime = null;
+        let countdownInterval = null;
+        let lastNotificationTime = 0;
 
         function desactivar() {
             if (watchId) navigator.geolocation.clearWatch(watchId);
+            if (countdownInterval) clearInterval(countdownInterval);
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.getRegistrations().then(regs => {
                     regs.forEach(reg => reg.unregister());
@@ -322,14 +351,23 @@
             const lng = position.coords.longitude;
             const accuracy = position.coords.accuracy;
 
+            // Calcular distancia al centro usando Haversine
+            const distance = calcularDistancia(lat, lng, CONFIG.center.lat, CONFIG.center.lng);
+            
+            // Actualizar UI de distancia
+            document.getElementById('distanceText').textContent = `${distance.toFixed(0)} m`;
             document.getElementById('coordsText').textContent = 
-                `📍 ${lat.toFixed(6)}, ${lng.toFixed(6)} (±${accuracy.toFixed(0)}m)`;
+                `📍 Radio: ${CONFIG.radiusMeters}m | GPS: ±${accuracy.toFixed(0)}m`;
 
-            const isInside = isInsidePolygon(lat, lng, CONFIG.polygon);
-            updateStatusUI(isInside);
+            // Verificar si está dentro del geofence circular
+            const isInside = distance <= CONFIG.radiusMeters;
+            updateStatusUI(isInside, distance);
 
             if (isInside) {
-                if (!insideSince) insideSince = Date.now();
+                if (!insideSince) {
+                    insideSince = Date.now();
+                    console.log("🟢 Entraste a la zona");
+                }
                 const elapsed = (Date.now() - insideSince) / 1000;
                 document.getElementById('countdownBox').classList.remove('hidden');
                 document.getElementById('countdown').textContent = formatTime(elapsed);
@@ -338,53 +376,108 @@
                     activateOffer();
                 }
             } else {
-                insideSince = null;
-                document.getElementById('countdownBox').classList.add('hidden');
+                if (insideSince) {
+                    console.log("🔴 Saliste de la zona");
+                    insideSince = null;
+                    document.getElementById('countdownBox').classList.add('hidden');
+                    // Resetear oferta si sale de la zona
+                    if (offerActive) {
+                        offerActive = false;
+                        if (countdownInterval) clearInterval(countdownInterval);
+                    }
+                }
             }
         }
 
         function onPositionError(error) {
             console.error("Error GPS:", error.message);
+            document.getElementById('coordsText').textContent = `❌ Error: ${error.message}`;
         }
 
-        function updateStatusUI(isInside) {
+        function updateStatusUI(isInside, distance) {
             const box = document.getElementById('statusBox');
             const text = document.getElementById('statusText');
             if (isInside) {
                 box.className = 'status inside';
-                text.textContent = '🟢 Dentro de la zona';
+                text.textContent = `🟢 Dentro de la zona (${distance.toFixed(0)}m)`;
             } else {
                 box.className = 'status outside';
-                text.textContent = '🔴 Fuera de la zona';
+                text.textContent = `🔴 Fuera de la zona (${distance.toFixed(0)}m)`;
             }
         }
 
         function activateOffer() {
             offerActive = true;
+            offerStartTime = Date.now();
             document.getElementById('offerBox').classList.remove('hidden');
+            document.getElementById('discountText').textContent = CONFIG.offer.discount;
+            document.getElementById('offerMessage').textContent = CONFIG.offer.message;
             
+            // Seleccionar mensaje aleatorio (en producción, detectar perfil DISC)
             const perfiles = ['D', 'I', 'S', 'C'];
             const perfil = perfiles[Math.floor(Math.random() * 4)];
             const mensaje = CONFIG.messages[perfil];
             
+            console.log("🎉 ¡OFERTA ACTIVADA! Perfil:", perfil);
+            
             if ('Notification' in window && Notification.permission === 'granted') {
                 new Notification(CONFIG.businessName, {
-                    body: `🎉 20% OFF - ${mensaje}`,
-                    icon: `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${CONFIG.logo}</text></svg>`
+                    body: `🎉 ${CONFIG.offer.discount} - ${mensaje}`,
+                    icon: `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${CONFIG.logo}</text></svg>`,
+                    vibrate: [200, 100, 200]
                 });
             }
+
+            countdownInterval = setInterval(updateOfferCountdown, 1000);
         }
 
-        function isInsidePolygon(lat, lng, polygon) {
-            let inside = false;
-            for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-                const xi = polygon[i].lat, yi = polygon[i].lng;
-                const xj = polygon[j].lat, yj = polygon[j].lng;
-                const intersect = ((yi > lng) !== (yj > lng)) &&
-                    (lat < (xj - xi) * (lng - yi) / (yj - yi) + xi);
-                if (intersect) inside = !inside;
+        function updateOfferCountdown() {
+            const elapsed = (Date.now() - offerStartTime) / 1000;
+            const totalDuration = CONFIG.offer.durationMinutes * 60;
+            const remaining = totalDuration - elapsed;
+
+            if (remaining <= 0) {
+                clearInterval(countdownInterval);
+                document.getElementById('offerBox').innerHTML = `
+                    <h2>⏰ Oferta expirada</h2>
+                    <p>Como vecino, te guardamos un 10% para tu próxima visita.</p>
+                `;
+                console.log("⏰ Oferta expirada");
+                return;
             }
-            return inside;
+
+            const remainingMin = remaining / 60;
+            let urgencyMsg = "";
+            if (remainingMin <= 5) {
+                urgencyMsg = CONFIG.offer.urgency5min;
+                if (Date.now() - lastNotificationTime > 60000) {
+                    sendLocalNotification("🔥 ¡Últimos 5 minutos!", CONFIG.offer.urgency5min);
+                    lastNotificationTime = Date.now();
+                }
+            } else if (remainingMin <= 20) {
+                urgencyMsg = CONFIG.offer.urgency20min;
+                if (Date.now() - lastNotificationTime > 300000) {
+                    sendLocalNotification("⏰ Quedan 20 minutos", CONFIG.offer.urgency20min);
+                    lastNotificationTime = Date.now();
+                }
+            }
+            document.getElementById('urgencyMsg').textContent = urgencyMsg;
+        }
+
+        // ============================================================
+        // UTILIDADES
+        // ============================================================
+        
+        // ⭐ FÓRMULA HAVERSINE - Calcula distancia real en metros entre 2 puntos GPS
+        function calcularDistancia(lat1, lng1, lat2, lng2) {
+            const R = 6371000; // Radio de la Tierra en metros
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLng/2) * Math.sin(dLng/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
         }
 
         function formatTime(seconds) {
@@ -393,7 +486,19 @@
             return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         }
 
-        // Inicializar
+        function sendLocalNotification(title, body) {
+            if (Notification.permission === 'granted') {
+                new Notification(title, {
+                    body: body,
+                    icon: `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${CONFIG.logo}</text></svg>`,
+                    vibrate: [200, 100, 200]
+                });
+            }
+        }
+
+        // ============================================================
+        // INICIALIZAR AL CARGAR
+        // ============================================================
         window.onload = aplicarConfiguracion;
     </script>
 </body>
