@@ -3,38 +3,509 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Admin - Geofence Local Pro</title>
+    <title>Panel Admin - Geolocal Pro</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, sans-serif; }
-        body {
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f5f7fa; min-height: 100vh; padding: 20px; }
+        
+        .header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh; padding: 40px; color: white;
-            display: flex; align-items: center; justify-content: center;
+            color: white; padding: 25px; border-radius: 15px;
+            margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
-        .container {
-            max-width: 600px; background: rgba(255,255,255,0.1);
-            backdrop-filter: blur(10px); border-radius: 20px;
-            padding: 40px; text-align: center;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-        }
-        h1 { font-size: 32px; margin-bottom: 20px; }
-        p { font-size: 18px; margin-bottom: 30px; opacity: 0.9; }
+        .header h1 { font-size: 28px; margin-bottom: 5px; }
+        .header p { opacity: 0.9; font-size: 16px; }
         .badge {
             display: inline-block; background: rgba(255,255,255,0.2);
-            padding: 8px 16px; border-radius: 20px; font-size: 14px;
-            margin-top: 20px;
+            padding: 4px 12px; border-radius: 12px; font-size: 12px;
+            margin-left: 10px;
         }
+        
+        .container { max-width: 900px; margin: 0 auto; }
+        
+        .card {
+            background: white; border-radius: 12px; padding: 25px;
+            margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .card h2 {
+            font-size: 20px; margin-bottom: 15px; color: #2c3e50;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .card h3 { font-size: 16px; margin: 20px 0 10px; color: #34495e; }
+        
+        label {
+            display: block; font-weight: 500; margin-bottom: 8px;
+            color: #555; font-size: 14px;
+        }
+        input[type="text"], input[type="number"], textarea, select {
+            width: 100%; padding: 12px; border: 1px solid #ddd;
+            border-radius: 8px; font-size: 14px; margin-bottom: 15px;
+            font-family: inherit;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none; border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        textarea { resize: vertical; min-height: 80px; }
+        
+        .btn {
+            padding: 12px 24px; border: none; border-radius: 8px;
+            font-size: 15px; font-weight: 600; cursor: pointer;
+            transition: all 0.2s; margin-right: 10px;
+        }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5568d3; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-success:hover { background: #229954; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-secondary { background: #95a5a6; color: white; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+        
+        .alert {
+            padding: 15px; border-radius: 8px; margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .alert-info {
+            background: #d1ecf1; color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+        .alert-success {
+            background: #d4edda; color: #155724;
+            border-left: 4px solid #28a745;
+        }
+        .alert-warning {
+            background: #fff3cd; color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .business-list { margin-top: 20px; }
+        .business-item {
+            border: 1px solid #e0e0e0; border-radius: 10px;
+            padding: 15px; margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.2s;
+        }
+        .business-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .business-info h4 { font-size: 16px; margin-bottom: 5px; color: #2c3e50; }
+        .business-info p { font-size: 13px; color: #7f8c8d; }
+        
+        .link-box {
+            background: #f8f9fa; padding: 12px; border-radius: 8px;
+            font-family: monospace; font-size: 12px; word-break: break-all;
+            margin-top: 10px; border: 1px solid #e0e0e0;
+        }
+        
+        .color-preview {
+            width: 40px; height: 40px; border-radius: 8px;
+            display: inline-block; vertical-align: middle;
+            margin-left: 10px; border: 2px solid #ddd;
+        }
+        
+        .tabs {
+            display: flex; background: white; border-radius: 10px;
+            overflow: hidden; margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .tab {
+            flex: 1; padding: 15px; text-align: center; cursor: pointer;
+            border-bottom: 3px solid transparent; font-weight: 500;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            border-bottom-color: #667eea; color: #667eea;
+            background: #f8f9ff;
+        }
+        .tab:hover { background: #f5f7fa; }
+        
+        .hidden { display: none !important; }
+        
+        .stats {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 15px; margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white; padding: 20px; border-radius: 12px;
+            text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .stat-card .value { font-size: 32px; font-weight: bold; color: #667eea; }
+        .stat-card .label { font-size: 13px; color: #7f8c8d; margin-top: 5px; }
+        
+        @media (max-width: 768px) { .stats { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🎛️ Panel de Administración</h1>
-        <p>Geofence Local Pro</p>
-        <p style="font-size: 16px;">
-            Este panel estará disponible en la <strong>Semana 2</strong>.<br>
-            Aquí podrás configurar negocios, generar QRs y ver métricas.
-        </p>
-        <div class="badge">🔒 100% Local · Zero Trust</div>
+        <div class="header">
+            <h1>🎛️ Panel de Administración <span class="badge">🔒 100% Local</span></h1>
+            <p>Configura negocios y genera links privados</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('dashboard')">📊 Dashboard</div>
+            <div class="tab" onclick="showTab('new')">➕ Nuevo Negocio</div>
+            <div class="tab" onclick="showTab('list')">📋 Mis Negocios</div>
+        </div>
+
+        <!-- DASHBOARD TAB -->
+        <div id="tab-dashboard" class="tab-content">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="value" id="stat-businesses">0</div>
+                    <div class="label">Negocios configurados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="stat-links">0</div>
+                    <div class="label">Links generados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="stat-last">--</div>
+                    <div class="label">Última config</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🚀 Inicio Rápido</h2>
+                <div class="alert alert-info">
+                    <strong>¿Cómo funciona?</strong>
+                    <ol style="margin-left: 20px; margin-top: 10px;">
+                        <li>Ve a la pestaña "➕ Nuevo Negocio"</li>
+                        <li>Completa los datos del negocio (nombre, logo, colores, coordenadas)</li>
+                        <li>Configura los 4 mensajes DISC</li>
+                        <li>Haz clic en "💾 Guardar y Generar Link"</li>
+                        <li>Copia el link y compártelo con el dueño del negocio</li>
+                    </ol>
+                </div>
+                <button class="btn btn-primary" onclick="showTab('new')">➕ Crear Primer Negocio</button>
+            </div>
+
+            <div class="card">
+                <h2>ℹ️ Cómo usar los links</h2>
+                <div class="alert alert-warning">
+                    <strong>⚠️ Importante:</strong> Los links generados contienen toda la configuración del negocio codificada. 
+                    Cuando un cliente abre el link, la app se personaliza automáticamente con el nombre, logo y colores de ESE negocio.
+                </div>
+                <p style="font-size: 14px; color: #555; line-height: 1.6;">
+                    <strong>Ejemplo de flujo:</strong><br>
+                    1. Tú configuras "Panadería Don Juan" con coordenadas de su local<br>
+                    2. Generas el link: <code>https://frncscortz.github.io/geolocal-pro/?config=eyJidXNpbmVz...</code><br>
+                    3. El dueño imprime ese link como QR y lo pega en su mostrador<br>
+                    4. El cliente escanea el QR → ve la app con el nombre "Panadería Don Juan"<br>
+                    5. El cliente activa los avisos → recibe notificaciones al pasar cerca
+                </p>
+            </div>
+        </div>
+
+        <!-- NEW BUSINESS TAB -->
+        <div id="tab-new" class="tab-content hidden">
+            <div class="card">
+                <h2>➕ Configurar Nuevo Negocio</h2>
+                <div class="alert alert-info">
+                    <strong>📝 Completa todos los campos.</strong> Los campos marcados con * son obligatorios.
+                </div>
+
+                <h3>🏪 Datos Básicos</h3>
+                <label>Nombre del negocio *</label>
+                <input type="text" id="biz-name" placeholder="Ej: Panadería Don Juan">
+                
+                <div class="grid-2">
+                    <div>
+                        <label>Emoji/Logo *</label>
+                        <input type="text" id="biz-emoji" placeholder="🥖" maxlength="2" value="🏪">
+                    </div>
+                    <div>
+                        <label>ID único (sin espacios)</label>
+                        <input type="text" id="biz-id" placeholder="panaderia-don-juan">
+                    </div>
+                </div>
+
+                <h3>🎨 Colores de Marca</h3>
+                <div class="grid-2">
+                    <div>
+                        <label>Color principal *</label>
+                        <input type="text" id="biz-color1" placeholder="#FF6B35" value="#FF6B35">
+                    </div>
+                    <div>
+                        <label>Color secundario *</label>
+                        <input type="text" id="biz-color2" placeholder="#FF8C42" value="#FF8C42">
+                    </div>
+                </div>
+
+                <h3>📍 Ubicación del Local</h3>
+                <div class="alert alert-warning">
+                    <strong>📌 Cómo obtener coordenadas:</strong><br>
+                    1. Abre <a href="https://maps.google.com" target="_blank">Google Maps</a><br>
+                    2. Busca la dirección del negocio<br>
+                    3. Haz clic derecho en el CENTRO del local<br>
+                    4. Selecciona "¿Qué hay aquí?"<br>
+                    5. Copia los dos números (latitud, longitud)
+                </div>
+                
+                <label>Latitud del centro *</label>
+                <input type="text" id="biz-lat" placeholder="19.43260">
+                
+                <label>Longitud del centro *</label>
+                <input type="text" id="biz-lng" placeholder="-99.13320">
+                
+                <label>Radio del geofence (metros) *</label>
+                <input type="number" id="biz-radius" value="75" min="20" max="500">
+                <p style="font-size: 12px; color: #7f8c8d; margin-top: -10px; margin-bottom: 15px;">
+                    💡 Recomendado: 75m para compensar el error GPS (±15-21m)
+                </p>
+
+                <h3>⏱️ Configuración de Dwell Time</h3>
+                <label>Segundos dentro antes de activar oferta *</label>
+                <input type="number" id="biz-dwell" value="60" min="10" max="300">
+                <p style="font-size: 12px; color: #7f8c8d; margin-top: -10px; margin-bottom: 15px;">
+                    💡 60 segundos filtra transeúntes y solo activa para clientes interesados
+                </p>
+
+                <h3>🎁 Oferta por Defecto</h3>
+                <div class="grid-2">
+                    <div>
+                        <label>Descuento</label>
+                        <input type="text" id="biz-discount" placeholder="20% OFF" value="20% OFF">
+                    </div>
+                    <div>
+                        <label>Duración (minutos)</label>
+                        <input type="number" id="biz-duration" value="30" min="5" max="120">
+                    </div>
+                </div>
+                <label>Mensaje de la oferta</label>
+                <input type="text" id="biz-offer-msg" placeholder="Válido por 30 minutos" value="Válido por 30 minutos">
+
+                <h3>💬 Mensajes por Perfil DISC</h3>
+                <div class="alert alert-info">
+                    <strong>🧠 Neuromarketing:</strong> Cada perfil DISC responde a estímulos diferentes. Personaliza los mensajes para maximizar conversión.
+                </div>
+
+                <label><strong>D - Dominante (Kinestésico, directo):</strong></label>
+                <textarea id="msg-D" placeholder="Ej: Tu descuento 20% activo. Escanea en caja. Sin filas.">Tu descuento ya está activo. Escanea en caja. Sin filas.</textarea>
+
+                <label><strong>I - Influyente (Visual, emocional):</strong></label>
+                <textarea id="msg-I" placeholder="Ej: ¡Hola! 🎉 Acaba de llegar lo que te encantará 👇">¡Hola! 🎉 Acaba de llegar lo que te encantará 👇</textarea>
+
+                <label><strong>S - Estable (Auditivo, cálido):</strong></label>
+                <textarea id="msg-S" placeholder="Ej: Qué gusto verte. Guardamos esto para ti.">Qué gusto verte. Guardamos esto para ti. Tómate tu tiempo.</textarea>
+
+                <label><strong>C - Concienzudo (Lógico, datos):</strong></label>
+                <textarea id="msg-C" placeholder="Ej: Cupón #A452: 20% OFF. Ahorro: $45. Válido 2h.">Cupón #A452: 20% OFF. Ahorro: $45. Válido 2h.</textarea>
+
+                <h3>⏰ Secuencia de Urgencia</h3>
+                <label>Mensaje a 20 min de expirar</label>
+                <input type="text" id="urgency-20" value="⏰ Quedan 20 minutos. ¡No te lo pierdas!">
+                
+                <label>Mensaje a 5 min de expirar</label>
+                <input type="text" id="urgency-5" value="🔥 ¡ÚLTIMA LLAMADA! 5 minutos restantes.">
+                
+                <label>Mensaje al expirar (retención)</label>
+                <input type="text" id="urgency-expired" value="Tu descuento expiró. Te guardamos 10% para tu próxima visita.">
+
+                <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                    <button class="btn btn-success" onclick="guardarNegocio()">💾 Guardar y Generar Link</button>
+                    <button class="btn btn-secondary" onclick="limpiarFormulario()">🗑️ Limpiar Formulario</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- LIST TAB -->
+        <div id="tab-list" class="tab-content hidden">
+            <div class="card">
+                <h2>📋 Mis Negocios Configurados</h2>
+                <div id="businessList">
+                    <p style="color: #7f8c8d;">No hay negocios configurados aún.</p>
+                </div>
+            </div>
+        </div>
     </div>
+
+    <script>
+        // ============================================================
+        // ESTADO GLOBAL (localStorage)
+        // ============================================================
+        let businesses = JSON.parse(localStorage.getItem('geolocal_businesses')) || [];
+
+        // ============================================================
+        // NAVEGACIÓN ENTRE TABS
+        // ============================================================
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            event.target.classList.add('active');
+            
+            if (tabName === 'dashboard') actualizarDashboard();
+            if (tabName === 'list') actualizarLista();
+        }
+
+        // ============================================================
+        // GUARDAR NEGOCIO
+        // ============================================================
+        function guardarNegocio() {
+            // Validar campos obligatorios
+            const name = document.getElementById('biz-name').value.trim();
+            const emoji = document.getElementById('biz-emoji').value.trim() || '🏪';
+            const lat = parseFloat(document.getElementById('biz-lat').value);
+            const lng = parseFloat(document.getElementById('biz-lng').value);
+            
+            if (!name) {
+                alert('⚠️ El nombre del negocio es obligatorio');
+                return;
+            }
+            if (isNaN(lat) || isNaN(lng)) {
+                alert('⚠️ Las coordenadas son obligatorias y deben ser números válidos');
+                return;
+            }
+
+            // Construir objeto de configuración
+            const config = {
+                businessName: name,
+                logo: emoji,
+                businessId: document.getElementById('biz-id').value.trim() || name.toLowerCase().replace(/\s+/g, '-'),
+                primaryColor: document.getElementById('biz-color1').value || '#FF6B35',
+                secondaryColor: document.getElementById('biz-color2').value || '#FF8C42',
+                center: { lat: lat, lng: lng },
+                radiusMeters: parseInt(document.getElementById('biz-radius').value) || 75,
+                dwellTimeSeconds: parseInt(document.getElementById('biz-dwell').value) || 60,
+                offer: {
+                    discount: document.getElementById('biz-discount').value || '20% OFF',
+                    durationMinutes: parseInt(document.getElementById('biz-duration').value) || 30,
+                    message: document.getElementById('biz-offer-msg').value || 'Válido por 30 minutos',
+                    urgency20min: document.getElementById('urgency-20').value,
+                    urgency5min: document.getElementById('urgency-5').value,
+                    expired: document.getElementById('urgency-expired').value
+                },
+                messages: {
+                    D: document.getElementById('msg-D').value,
+                    I: document.getElementById('msg-I').value,
+                    S: document.getElementById('msg-S').value,
+                    C: document.getElementById('msg-C').value
+                },
+                createdAt: Date.now()
+            };
+
+            // Guardar en localStorage
+            businesses.push(config);
+            localStorage.setItem('geolocal_businesses', JSON.stringify(businesses));
+
+            // Generar link privado
+            const configJSON = JSON.stringify(config);
+            const configBase64 = btoa(encodeURIComponent(configJSON));
+            const baseUrl = window.location.origin + window.location.pathname.replace('admin.html', '');
+            const privateLink = `${baseUrl}?config=${configBase64}`;
+
+            // Mostrar resultado
+            alert(`✅ Negocio "${name}" guardado exitosamente!\n\nLink privado:\n${privateLink}\n\n(Copiado al portapapeles)`);
+            
+            // Copiar al portapapeles
+            navigator.clipboard.writeText(privateLink).catch(err => {
+                console.log('No se pudo copiar al portapapeles:', err);
+            });
+
+            // Limpiar formulario
+            limpiarFormulario();
+            
+            // Ir a la lista
+            showTab('list');
+            document.querySelectorAll('.tab')[2].classList.add('active');
+            document.querySelectorAll('.tab')[1].classList.remove('active');
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('biz-name').value = '';
+            document.getElementById('biz-id').value = '';
+            document.getElementById('biz-lat').value = '';
+            document.getElementById('biz-lng').value = '';
+            document.getElementById('biz-radius').value = '75';
+            document.getElementById('biz-dwell').value = '60';
+        }
+
+        // ============================================================
+        // ACTUALIZAR LISTA
+        // ============================================================
+        function actualizarLista() {
+            const container = document.getElementById('businessList');
+            
+            if (businesses.length === 0) {
+                container.innerHTML = '<p style="color: #7f8c8d;">No hay negocios configurados aún.</p>';
+                return;
+            }
+
+            const baseUrl = window.location.origin + window.location.pathname.replace('admin.html', '');
+            
+            container.innerHTML = businesses.map((biz, index) => {
+                const configBase64 = btoa(encodeURIComponent(JSON.stringify(biz)));
+                const privateLink = `${baseUrl}?config=${configBase64}`;
+                const fecha = new Date(biz.createdAt).toLocaleDateString('es-ES');
+                
+                return `
+                    <div class="business-item">
+                        <div class="business-info">
+                            <h4>${biz.logo} ${biz.businessName}</h4>
+                            <p>📍 ${biz.center.lat.toFixed(5)}, ${biz.center.lng.toFixed(5)} | 📏 ${biz.radiusMeters}m | ⏱️ ${biz.dwellTimeSeconds}s</p>
+                            <p style="font-size: 11px; color: #95a5a6;">Creado: ${fecha}</p>
+                            <div class="link-box">${privateLink}</div>
+                        </div>
+                        <div>
+                            <button class="btn btn-primary" style="padding: 8px 16px; font-size: 13px;" onclick="copiarLink(${index})">📋 Copiar Link</button>
+                            <button class="btn btn-danger" style="padding: 8px 16px; font-size: 13px; margin-top: 5px;" onclick="eliminarNegocio(${index})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function copiarLink(index) {
+            const biz = businesses[index];
+            const configBase64 = btoa(encodeURIComponent(JSON.stringify(biz)));
+            const baseUrl = window.location.origin + window.location.pathname.replace('admin.html', '');
+            const privateLink = `${baseUrl}?config=${configBase64}`;
+            
+            navigator.clipboard.writeText(privateLink).then(() => {
+                alert('✅ Link copiado al portapapeles');
+            }).catch(err => {
+                // Fallback para navegadores antiguos
+                const textArea = document.createElement('textarea');
+                textArea.value = privateLink;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('✅ Link copiado al portapapeles');
+            });
+        }
+
+        function eliminarNegocio(index) {
+            if (confirm(`¿Eliminar "${businesses[index].businessName}"?`)) {
+                businesses.splice(index, 1);
+                localStorage.setItem('geolocal_businesses', JSON.stringify(businesses));
+                actualizarLista();
+                actualizarDashboard();
+            }
+        }
+
+        // ============================================================
+        // ACTUALIZAR DASHBOARD
+        // ============================================================
+        function actualizarDashboard() {
+            document.getElementById('stat-businesses').textContent = businesses.length;
+            document.getElementById('stat-links').textContent = businesses.length;
+            
+            if (businesses.length > 0) {
+                const lastBiz = businesses[businesses.length - 1];
+                const fecha = new Date(lastBiz.createdAt);
+                document.getElementById('stat-last').textContent = fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' });
+            } else {
+                document.getElementById('stat-last').textContent = '--';
+            }
+        }
+
+        // Inicializar
+        window.onload = actualizarDashboard;
+    </script>
 </body>
 </html>

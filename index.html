@@ -141,45 +141,55 @@
     </div>
 
     <script>
-        // ============================================================
-        // CONFIGURACIÓN DEL GEOFENCE CIRCULAR
-        // ⚠️ CAMBIA ESTOS VALORES POR LOS DE TU NEGOCIO
-        // ============================================================
-        const CONFIG = {
-            businessName: "Negocio Demo",
-            logo: "🏪",
-            primaryColor: "#FF6B35",
-            secondaryColor: "#FF8C42",
-            
-            // ⭐ GEOFENCE CIRCULAR (Alternativa 1)
-            // ⚠️ CAMBIA ESTAS COORDENADAS POR LAS DEL CENTRO DE TU NEGOCIO
-            // Para obtenerlas: Google Maps → clic derecho en el centro → "¿Qué hay aquí?"
-            center: { 
-                lat: -38.732438,  // ← LATITUD DEL CENTRO
-                lng: -72.573040  // ← LONGITUD DEL CENTRO
-               
-            },
-            radiusMeters: 100,   // ← RADIO EN METROS (75m recomendado para compensar ±21m de error GPS)
-            
-            dwellTimeSeconds: 60,
-            
-            // Oferta por defecto
-            offer: {
-                discount: "20% OFF",
-                durationMinutes: 30,
-                message: "Válido por 30 minutos",
-                urgency20min: "⏰ Quedan 20 minutos. ¡No te lo pierdas!",
-                urgency5min: "🔥 ¡ÚLTIMA LLAMADA! 5 minutos restantes."
-            },
-            
-            // Mensajes por perfil DISC
-            messages: {
-                D: "Tu descuento ya está activo. Escanea en caja. Sin filas.",
-                I: "¡Hola! 🎉 Acaba de llegar lo que te encantará 👇",
-                S: "Qué gusto verte. Guardamos esto para ti.",
-                C: "Cupón #A452: 20% OFF. Ahorro: $45. Válido 2h."
-            }
-        };
+       // ============================================================
+// CARGAR CONFIGURACIÓN DESDE URL O USAR DEFAULT
+// ============================================================
+let CONFIG = null;
+
+function cargarConfigDesdeURL() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const configBase64 = urlParams.get('config');
+    
+    if (configBase64) {
+        try {
+            const configJSON = decodeURIComponent(atob(configBase64));
+            CONFIG = JSON.parse(configJSON);
+            console.log("✅ Configuración cargada desde URL:", CONFIG.businessName);
+        } catch (e) {
+            console.error("❌ Error al cargar config:", e);
+            CONFIG = getConfigDefault();
+        }
+    } else {
+        CONFIG = getConfigDefault();
+    }
+}
+
+function getConfigDefault() {
+    return {
+        businessName: "Negocio Demo",
+        logo: "🏪",
+        primaryColor: "#FF6B35",
+        secondaryColor: "#FF8C42",
+        center: { lat: 19.43260, lng: -99.13320 },
+        radiusMeters: 100,
+        dwellTimeSeconds: 60,
+        offer: {
+            discount: "20% OFF",
+            durationMinutes: 30,
+            message: "Válido por 30 minutos",
+            urgency20min: "⏰ Quedan 20 minutos. ¡No te lo pierdas!",
+            urgency5min: "🔥 ¡ÚLTIMA LLAMADA! 5 minutos restantes.",
+            expired: "Tu descuento expiró. Te guardamos 10% para tu próxima visita."
+        },
+        messages: {
+            D: "Tu descuento ya está activo. Escanea en caja. Sin filas.",
+            I: "¡Hola! 🎉 Acaba de llegar lo que te encantará 👇",
+            S: "Qué gusto verte. Guardamos esto para ti. Tómate tu tiempo.",
+            C: "Cupón #A452: 20% OFF. Ahorro: $45. Válido 2h."
+        }
+    };
+}
+        
 
         // ============================================================
         // DETECTAR SISTEMA OPERATIVO
@@ -195,15 +205,17 @@
         // INICIALIZACIÓN
         // ============================================================
         function aplicarConfiguracion() {
-            document.documentElement.style.setProperty('--primary-color', CONFIG.primaryColor);
-            document.documentElement.style.setProperty('--secondary-color', CONFIG.secondaryColor);
-            document.getElementById('businessName').textContent = CONFIG.businessName;
-            document.getElementById('logo').textContent = CONFIG.logo;
-            document.getElementById('appTitle').textContent = CONFIG.businessName;
-            generarManifestDinamico();
-            registrarServiceWorker();
-            verificarPermisosIniciales();
-        }
+    cargarConfigDesdeURL(); // ← AGREGA ESTA LÍNEA AL INICIO
+    
+    document.documentElement.style.setProperty('--primary-color', CONFIG.primaryColor);
+    document.documentElement.style.setProperty('--secondary-color', CONFIG.secondaryColor);
+    document.getElementById('businessName').textContent = CONFIG.businessName;
+    document.getElementById('logo').textContent = CONFIG.logo;
+    document.getElementById('appTitle').textContent = CONFIG.businessName;
+    generarManifestDinamico();
+    registrarServiceWorker();
+    verificarPermisosIniciales();
+}
 
         async function verificarPermisosIniciales() {
             if ('Notification' in window && Notification.permission === 'denied') {
